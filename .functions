@@ -493,7 +493,7 @@ iam() {
 
 # Create the uv virtual environment of the current project and activate it.
 uv_venv() {
-	uv venv
+	uv venv || return
 	# shellcheck source=/dev/null
 	source .venv/bin/activate
 }
