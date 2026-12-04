@@ -16,9 +16,6 @@ dcleanup(){
 	local images
 	mapfile -t images < <(docker images --filter dangling=true -q 2>/dev/null)
 	docker rmi "${images[@]}" 2>/dev/null
-	mapfile -t images < <(docker images -q 2>/dev/null)
-	docker rmi "${images[@]}" 2>/dev/null
-	docker system prune -f
 }
 del_stopped(){
 	local name=$1
@@ -322,8 +319,8 @@ gcalcli(){
 	fi
 }
 dgcloud(){
-	if [[ -n "$(which dgcloud)" ]]; then
-		"$(which dgcloud)" "$@"
+	if [[ -n "$(which gcloud)" ]]; then
+		"$(which gcloud)" "$@"
 	else
 		docker run --rm -it \
 			-v "${HOME}/.gcloud:/root/.config/gcloud" \
@@ -345,7 +342,6 @@ gimp(){
 			-v /tmp/.X11-unix:/tmp/.X11-unix \
 			-e "DISPLAY=unix${DISPLAY}" \
 			-v "${HOME}/Pictures:/root/Pictures" \
-			-v "${HOME}/.gtkrc:/root/.gtkrc" \
 			-e GDK_SCALE \
 			-e GDK_DPI_SCALE \
 			--name gimp \
@@ -465,8 +461,8 @@ kernel_builder(){
 	fi
 }
 keypassxc(){
-	if [[ -n "$(which keypassxc)" ]]; then
-		"$(which keypassxc)" "$@"
+	if [[ -n "$(which keepassxc)" ]]; then
+		"$(which keepassxc)" "$@"
 	else
 		del_stopped keypassxc
 
@@ -605,7 +601,6 @@ mpd(){
 			-v /etc/localtime:/etc/localtime:ro \
 			-v /etc/exports:/etc/exports:ro \
 			-v "${HOME}/.mpd:/var/lib/mpd" \
-			-v "${HOME}/.mpd.conf:/etc/mpd.conf" \
 			--name mpd \
 			${DOCKER_REPO_PREFIX}/mpd
 	fi
@@ -947,7 +942,6 @@ rainbowstream(){
 		docker run -it --rm \
 			-v /etc/localtime:/etc/localtime:ro \
 			-v "${HOME}/.rainbow_oauth:/root/.rainbow_oauth" \
-			-v "${HOME}/.rainbow_config.json:/root/.rainbow_config.json" \
 			--name rainbowstream \
 			${DOCKER_REPO_PREFIX}/rainbowstream
 	fi
@@ -1020,8 +1014,8 @@ rstudio(){
 	fi
 }
 s3cmdocker(){
-	if [[ -n "$(which s3cmdocker)" ]]; then
-		"$(which s3cmdocker)" "$@"
+	if [[ -n "$(which s3cmd)" ]]; then
+		"$(which s3cmd)" "$@"
 	else
 		del_stopped s3cmd
 
@@ -1401,8 +1395,8 @@ virtualbox(){
 	fi
 }
 virt_viewer(){
-	if [[ -n "$(which virt_viewer)" ]]; then
-		"$(which virt_viewer)" "$@"
+	if [[ -n "$(which virt-viewer)" ]]; then
+		"$(which virt-viewer)" "$@"
 	else
 		relies_on kvm
 
@@ -1420,8 +1414,8 @@ virt_viewer(){
 }
 alias virt-viewer="virt_viewer"
 visualstudio(){
-	if [[ -n "$(which visualstudio)" ]]; then
-		"$(which visualstudio)" "$@"
+	if [[ -n "$(which code)" ]]; then
+		"$(which code)" "$@"
 	else
 		del_stopped visualstudio
 
