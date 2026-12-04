@@ -143,7 +143,7 @@ PS1+="\\[${hostStyle}\\]\\h${emoji}"; # host
 PS1+="\\[${white}\\] in ";
 PS1+="\\[${green}\\]\\w"; # working directory
 PS1+="\$(prompt_git \"${white} on ${violet}\")"; # Git repository details
-PS1+="\$(prompt_venv \" ${yellow}\")"; # Active virtual environment
+PS1+="\\[${yellow}\\]\$(prompt_venv \" \")"; # Active virtual environment
 PS1+="\\n";
 PS1+="\\[${white}\\]\$ \\[${reset}\\]"; # `$` (and reset color)
 export PS1;
