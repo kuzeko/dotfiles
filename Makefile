@@ -10,9 +10,8 @@ else
 	PROFILE ?= server
 endif
 
-SERVER_SKIP := .dockerfunc .fonts .gtkrc .i3 .irssi .mpd.conf \
-	.rainbow_config.json .urxvt .Xdefaults .Xprofile .Xresources .xsessionrc \
-	.gitconfig .bash_sessions_disable
+SERVER_SKIP := .dockerfunc .fonts .i3 .irssi .urxvt .Xdefaults .Xprofile \
+	.Xresources .xsessionrc .gitconfig .bash_sessions_disable
 ifeq ($(PROFILE), server)
 	DOTFILES_SKIP := $(foreach f,$(SERVER_SKIP),-not -name "$(f)")
 endif
@@ -100,7 +99,7 @@ keygen: ## Generates SSH key if this is not already present.
 .PHONY: requirements
 requirements: ## Checks for commands to be installed.
 	@missing=0; \
-	for cmd in 'mapfile' 'screen' 'htop' 'gpg-connect-agent' 'unzip' $(if $(filter desktop,$(PROFILE)),'docker' 'xclip'); do \
+	for cmd in 'mapfile' 'git-lfs' 'screen' 'htop' 'gpg-connect-agent' 'unzip' $(if $(filter desktop,$(PROFILE)),'docker' 'xclip'); do \
 		command -v $$cmd >/dev/null 2>&1 || { echo >&2 "$$cmd is not installed."; missing=1; } \
 	done; \
 	if [ $$missing -eq 0 ]; then echo "All required commands are installed."; fi
