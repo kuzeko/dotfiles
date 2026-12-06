@@ -82,7 +82,7 @@ git checkout -- .bashrc .bash_profile
 During installation the `requirements` entrypoint is also performed, this will check if commons utilities are installed.
 If missing, you should install them.
 
-For Docker on ubuntu you can check [this handy little guide](install_docker.md).
+For Docker, follow [Docker's install guide](https://docs.docker.com/engine/install/) for your distribution.
 
 
 ### SSH Keygen
