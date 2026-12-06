@@ -16,15 +16,26 @@ ifeq ($(PROFILE), server)
 	DOTFILES_SKIP := $(foreach f,$(SERVER_SKIP),-not -name "$(f)")
 endif
 
+# bin/ scripts that only run on one platform. generate-go-project-files
+# edits files with GNU sed -i, which macOS's BSD sed rejects.
+LINUX_ONLY_BIN := browser-exec check-kconfig createvm fancy-i3lock htotheizzo \
+	setup-tor-iptables update-firmware update-iwlwifi generate-go-project-files
+MACOS_ONLY_BIN := macos-defaults
+ifeq ($(UNAME), Darwin)
+	BIN_SKIP := $(foreach f,$(LINUX_ONLY_BIN),-not -name "$(f)")
+else
+	BIN_SKIP := $(foreach f,$(MACOS_ONLY_BIN),-not -name "$(f)")
+endif
+
 .PHONY: all
 all: bin dotfiles requirements config ## Installs the bin directory files and the dotfiles but not etc because they are dangerous.
 
 .PHONY: bin
 bin: ## Installs the bin directory files.
 	# add aliases for things in bin
-	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp"); do \
-		if ! grep -qFw "bin/$$file" $(CURDIR)/.excludes; then \
-			f=$$(basename $$file); \
+	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp" $(BIN_SKIP)); do \
+		f=$$(basename $$file); \
+		if ! grep -qFx "bin/$$f" $(CURDIR)/.excludes; then \
 			sudo ln -sf $$file /usr/local/bin/$$f; \
 		fi \
 	done
@@ -75,6 +86,9 @@ endif
 .PHONY: etc
 etc: ## Installs the etc directory files.
 	@[ "$(UNAME)" = Linux ] || { echo "make etc is for Linux only" >&2; exit 1; }
+	@# etc/ is a laptop's system config (systemd-networkd, Tor, X11): on a
+	@# server it would replace the network setup.
+	@[ "$(PROFILE)" != server ] || { echo "make etc is for the desktop profile only; review etc/, then run make etc PROFILE=desktop" >&2; exit 1; }
 	sudo mkdir -p /etc/docker/seccomp
 	for file in $(shell find $(CURDIR)/etc -type f -not -name ".*.swp"); do \
 		f=$$(echo $$file | sed -e 's|$(CURDIR)||'); \

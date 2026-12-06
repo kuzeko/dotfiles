@@ -2,7 +2,11 @@
 set -e
 set -o pipefail
 
-mapfile -t dirs < <(find "${HOME}" -maxdepth 2 -type d -name ".git" ! -path "${HOME}")
+# A read loop, not mapfile: macOS runs /bin/bash 3.2, which has no mapfile.
+dirs=()
+while IFS= read -r dir; do
+	dirs+=("$dir")
+done < <(find "${HOME}" -maxdepth 2 -type d -name ".git" ! -path "${HOME}")
 
 for dir in "${dirs[@]}"; do
 	dir=$(dirname "$dir")
@@ -12,39 +16,9 @@ for dir in "${dirs[@]}"; do
 	echo
 	(
 	cd "$dir"
+	# Only pull: running make in a repository picked by its folder name could
+	# relink $HOME or /usr/local/bin with sudo, as it would in dotfiles.
 	git pull
-
-	case "$base" in
-		".vim")
-			echo
-			echo "Running 'make update' in .vim repo..."
-			make update
-			git status
-			;;
-		"dotfiles")
-			echo
-			echo "Running 'make' in dotfiles repo..."
-			make
-			;;
-		"configs")
-			echo
-			echo "Running 'make dotfiles update' in configs repo..."
-			make dotfiles update
-			git status
-			;;
-		"jenkins-dsl")
-			echo
-			echo "Running 'make' in jenkins-dsl repo..."
-			make
-			git status
-			;;
-		"j3ssb0t")
-			echo
-			echo "Running 'make archive model' in j3ssb0t repo..."
-			make archive model
-			git status
-			;;
-	esac
 
 	echo
 	echo "Successfully updated ${base}!"
