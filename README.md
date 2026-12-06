@@ -65,6 +65,18 @@ export GMAIL_NAME="Your Name"
 export GMAIL_FROM=from-email@you.com
 ```
 
+### Per-machine additions
+
+`~/.bashrc` and `~/.bash_profile` are links into this repository, so an
+installer that appends to them (Homebrew, conda, SDKMAN, uv, ...) edits the
+tracked files. Move such lines into `~/.bash_local`, which is not tracked
+and is sourced last by every interactive or login shell, then restore the
+tracked files from this repository's folder:
+
+```bash
+git checkout -- .bashrc .bash_profile
+```
+
 ### Missing applications
 
 During installation the `requirements` entrypoint is also performed, this will check if commons utilities are installed.

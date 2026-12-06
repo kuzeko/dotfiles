@@ -174,4 +174,9 @@ if [[ -f "${HOME}/.travis/travis.sh" ]]; then
 	source "${HOME}/.travis/travis.sh"
 fi
 
-
+# Per-machine additions, such as the lines installers append to a shell
+# profile. Not tracked; sourced last so they can override everything above.
+if [[ -r ~/.bash_local ]]; then
+	# shellcheck source=/dev/null
+	source ~/.bash_local
+fi

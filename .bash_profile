@@ -6,7 +6,7 @@ if [[ $- == *i* ]]; then
 	# shellcheck source=/dev/null
 	[[ -r ~/.bashrc ]] && source ~/.bashrc
 else
-	for file in ~/.{functions,bash_prompt,aliases,path,dockerfunc,extra,exports}; do
+	for file in ~/.{functions,bash_prompt,aliases,path,dockerfunc,extra,exports,bash_local}; do
 		if [[ -r "$file" ]] && [[ -f "$file" ]]; then
 			# shellcheck source=/dev/null
 			source "$file"
