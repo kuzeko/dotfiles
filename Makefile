@@ -23,8 +23,8 @@ all: bin dotfiles requirements config ## Installs the bin directory files and th
 bin: ## Installs the bin directory files.
 	# add aliases for things in bin
 	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp"); do \
-		if ! grep -qFw "bin/$$file" $(CURDIR)/.excludes; then \
-			f=$$(basename $$file); \
+		f=$$(basename $$file); \
+		if ! grep -qFx "bin/$$f" $(CURDIR)/.excludes; then \
 			sudo ln -sf $$file /usr/local/bin/$$f; \
 		fi \
 	done
