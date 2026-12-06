@@ -16,13 +16,23 @@ ifeq ($(PROFILE), server)
 	DOTFILES_SKIP := $(foreach f,$(SERVER_SKIP),-not -name "$(f)")
 endif
 
+# bin/ scripts that only run on one platform.
+LINUX_ONLY_BIN := browser-exec check-kconfig createvm fancy-i3lock htotheizzo \
+	setup-tor-iptables update-firmware update-iwlwifi
+MACOS_ONLY_BIN := macos-defaults
+ifeq ($(UNAME), Darwin)
+	BIN_SKIP := $(foreach f,$(LINUX_ONLY_BIN),-not -name "$(f)")
+else
+	BIN_SKIP := $(foreach f,$(MACOS_ONLY_BIN),-not -name "$(f)")
+endif
+
 .PHONY: all
 all: bin dotfiles requirements config ## Installs the bin directory files and the dotfiles but not etc because they are dangerous.
 
 .PHONY: bin
 bin: ## Installs the bin directory files.
 	# add aliases for things in bin
-	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp"); do \
+	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp" $(BIN_SKIP)); do \
 		f=$$(basename $$file); \
 		if ! grep -qFx "bin/$$f" $(CURDIR)/.excludes; then \
 			sudo ln -sf $$file /usr/local/bin/$$f; \
