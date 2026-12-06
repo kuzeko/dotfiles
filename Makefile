@@ -85,6 +85,9 @@ endif
 .PHONY: etc
 etc: ## Installs the etc directory files.
 	@[ "$(UNAME)" = Linux ] || { echo "make etc is for Linux only" >&2; exit 1; }
+	@# etc/ is a laptop's system config (systemd-networkd, Tor, X11): on a
+	@# server it would replace the network setup.
+	@[ "$(PROFILE)" != server ] || { echo "make etc is for the desktop profile only; review etc/, then run make etc PROFILE=desktop" >&2; exit 1; }
 	sudo mkdir -p /etc/docker/seccomp
 	for file in $(shell find $(CURDIR)/etc -type f -not -name ".*.swp"); do \
 		f=$$(echo $$file | sed -e 's|$(CURDIR)||'); \
