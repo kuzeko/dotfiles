@@ -2,7 +2,11 @@
 set -e
 set -o pipefail
 
-mapfile -t dirs < <(find "${HOME}" -maxdepth 2 -type d -name ".git" ! -path "${HOME}")
+# A read loop, not mapfile: macOS runs /bin/bash 3.2, which has no mapfile.
+dirs=()
+while IFS= read -r dir; do
+	dirs+=("$dir")
+done < <(find "${HOME}" -maxdepth 2 -type d -name ".git" ! -path "${HOME}")
 
 for dir in "${dirs[@]}"; do
 	dir=$(dirname "$dir")

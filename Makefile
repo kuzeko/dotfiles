@@ -16,9 +16,10 @@ ifeq ($(PROFILE), server)
 	DOTFILES_SKIP := $(foreach f,$(SERVER_SKIP),-not -name "$(f)")
 endif
 
-# bin/ scripts that only run on one platform.
+# bin/ scripts that only run on one platform. generate-go-project-files
+# edits files with GNU sed -i, which macOS's BSD sed rejects.
 LINUX_ONLY_BIN := browser-exec check-kconfig createvm fancy-i3lock htotheizzo \
-	setup-tor-iptables update-firmware update-iwlwifi
+	setup-tor-iptables update-firmware update-iwlwifi generate-go-project-files
 MACOS_ONLY_BIN := macos-defaults
 ifeq ($(UNAME), Darwin)
 	BIN_SKIP := $(foreach f,$(LINUX_ONLY_BIN),-not -name "$(f)")
