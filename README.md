@@ -30,24 +30,49 @@ It explains how to work on that account without stepping on each other.
 ## Install
 
 This section is for you if you want these dotfiles on your own account.
-Clone the repository, switch to a local branch for your own edits, and run `make`:
+Clone the repository and switch to a local branch for your own edits:
 
 ```console
 git clone https://github.com/kuzeko/dotfiles.git
 cd dotfiles
 git checkout -b local
+```
+
+Then run the command for your case, below.
+Each one replaces the dotfiles in your home folder with links to the files in this repository.
+
+### Your own Mac or Linux server
+
+```console
 make
 ```
 
-`make` replaces the dotfiles in your home folder with links to the files in this repository.
-On Linux it installs the server profile: shell and git configuration only.
-For a Linux desktop with X11 and i3, run:
+On Linux it installs the shell and git configuration only.
+It also links the scripts in `bin/` into `/usr/local/bin`, with `sudo`.
+
+### Your own Linux desktop with X11 and i3
 
 ```console
 make PROFILE=desktop
 ```
 
-Admins: to install these dotfiles on an account that several people share, follow [docs/shared-server.md](docs/shared-server.md).
+This adds the X11, i3, font and terminal configuration.
+
+### Your account on a server you share with others
+
+```console
+make dotfiles
+```
+
+This installs the shell and git configuration only.
+Do not run plain `make` there: it changes `/usr/local/bin`, which every user of the server shares.
+
+### An account that several people log into
+
+This is for the admin who sets up such an account, for example `ubuntu`.
+Follow [docs/shared-server.md](docs/shared-server.md).
+
+### After installing
 
 For upkeep such as freeing disk space, see [docs/maintenance.md](docs/maintenance.md).
 
@@ -101,6 +126,9 @@ git checkout -- .bashrc .bash_profile
 ```
 
 ## Missing applications
+
+This section is for your own computer only.
+On a shared server, do not install anything: ask the admin.
 
 `make` also runs `make requirements`, which lists any common tool that is missing.
 Install the ones it names.
