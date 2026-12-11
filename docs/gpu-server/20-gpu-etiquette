@@ -21,17 +21,26 @@ EOF
 
 cat <<EOF
 
-  Memory in use ${mem}, disk free ${disk}.
+  Memory in use: ${mem}
+  Disk free:     ${disk}
 
- 1. Someone else running a large job? Agree with them before you start.
- 2. Stop what you started; one model loaded at a time.
- 3. Compose with your name: docker compose -p "\$USER-<what>" up -d
-    Weights in /srv/models/\$USER. Ports on 127.0.0.1 only.
- 4. Touch only your own. Never run docker ... prune.
- 5. Never sudo docker. Plain docker run needs --network shared.
- 6. Watch your disk: docker system df, du -sh "/srv/models/\$USER"
- 7. Do not install software, not even in your home: ask the admin.
-    For Python use uv.
+  Sharing
+   - If someone else runs a large job, agree with them first.
+   - Stop what you started.
+   - Keep one model loaded at a time.
 
-Guidelines: less /usr/local/share/doc/gpu-server/README.md
+  Docker
+   - Never sudo docker.
+   - Put your name on projects: docker compose -p "\$USER-<what>" up -d
+   - Plain docker run needs --network shared
+   - Publish ports on 127.0.0.1 only.
+   - Touch only your own: never docker ... prune
+
+  Files
+   - Keep model weights in /srv/models/\$USER
+   - Watch your disk: docker system df, du -sh "/srv/models/\$USER"
+   - Do not install software, not even in your home: ask the admin.
+   - For Python, use uv.
+
+  Guidelines: less /usr/local/share/doc/gpu-server/README.md
 EOF
