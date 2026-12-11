@@ -3,7 +3,7 @@
 [![make test](https://github.com/kuzeko/dotfiles/actions/workflows/make-test.yml/badge.svg)](https://github.com/kuzeko/dotfiles/actions/workflows/make-test.yml)
 
 Personal shell, git and terminal configuration for macOS, Ubuntu and Debian, linked into the home folder with `make`.
-It also holds the rules for people who share a server set up with it.
+It also holds the rules for the shared servers that its owner looks after.
 
 - [Were you given an account on a shared server?](#were-you-given-an-account-on-a-shared-server)
 - [Install](#install)
@@ -24,10 +24,12 @@ Reading them is all you need to do: you do not need to clone or install this rep
 - [docs/gpu-server/README.md](docs/gpu-server/README.md): if your server is the GPU machine (NVIDIA GB10), also these.
   Its CPU and GPU share one memory with no limit, so check the load before a large job.
 
-To install these dotfiles on a server account that several people log into, follow [docs/shared-server.md](docs/shared-server.md).
+If several people log into one shared account, such as `ubuntu`, also read [docs/shared-server.md](docs/shared-server.md).
+It explains how to work on that account without stepping on each other.
 
 ## Install
 
+This section is for you if you want these dotfiles on your own account.
 Clone the repository, switch to a local branch for your own edits, and run `make`:
 
 ```console
@@ -44,6 +46,8 @@ For a Linux desktop with X11 and i3, run:
 ```console
 make PROFILE=desktop
 ```
+
+Admins: to install these dotfiles on an account that several people share, follow [docs/shared-server.md](docs/shared-server.md).
 
 For upkeep such as freeing disk space, see [docs/maintenance.md](docs/maintenance.md).
 

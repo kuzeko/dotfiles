@@ -3,13 +3,15 @@
 Rules and files for the shared GB10 machine (NVIDIA GB10, the chip in the DGX Spark).
 The general rules in `server-good-practice.md` apply here too.
 This page adds what is particular to this machine.
+Everything here is for the people who use the machine, except the last section, "For the admin".
+"The admin" is the person who gave you your account.
 On the machine, both pages are in `/usr/local/share/doc/gpu-server/`.
 In this repository, the general rules are in `docs/`.
 
 | File | What it is |
 | - | - |
 | `README.md` | This page |
-| `20-gpu-etiquette` | The login message, shown at SSH and console logins |
+| `20-gpu-etiquette` | The login message, shown at SSH and console logins (installed by the admin) |
 | `compose.yaml` | A template for running Ollama as yourself |
 
 ## Check before you start
@@ -24,7 +26,8 @@ free -h
 ```
 
 If someone is, agree with them before you start.
-To plan a long job ahead, use the agreed channel.
+To plan a long job ahead, use the channel your group agreed on.
+If you do not know it, ask the admin.
 
 ## Memory: one pool, no limit on the GPU side
 
@@ -52,6 +55,7 @@ A model that does not fit can freeze the machine for everyone.
 
 Keep your model weights in `/srv/models/$USER`.
 The admin creates that folder for you.
+If it does not exist, ask the admin.
 That keeps them in one known place: if the disk fills, everyone can see whose folder grew.
 
 ```console
@@ -73,7 +77,8 @@ Weights are not shared between people.
 
 ## Ollama, from the template
 
-Run your own Ollama with `compose.yaml` from this folder.
+Run your own Ollama with the Compose template, `compose.yaml`.
+The commands below download it.
 Once, in a folder of yours:
 
 ```console

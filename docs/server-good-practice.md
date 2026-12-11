@@ -1,6 +1,7 @@
 # Good practice on a shared server
 
 If you have an account on a server you share with others, and were pointed to this page, these rules apply to you.
+"The admin" below is the person who gave you your account.
 A machine with rules of its own adds them in its own page.
 For the GB10 machine, that page is `docs/gpu-server/README.md` in this repository, and sits next to this file on the machine.
 
