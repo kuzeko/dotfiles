@@ -1,47 +1,71 @@
-## dotfiles
+# dotfiles
 
 [![make test](https://github.com/kuzeko/dotfiles/actions/workflows/make-test.yml/badge.svg)](https://github.com/kuzeko/dotfiles/actions/workflows/make-test.yml)
 
-### To install:
+Personal shell, git and terminal configuration for macOS, Ubuntu and Debian, linked into the home folder with `make`.
+It also holds the rules for the shared servers that its owner looks after.
 
-Clone the repo, switch to a local branch where you can do local edits, and run `make`
+- [Were you given an account on a shared server?](#were-you-given-an-account-on-a-shared-server)
+- [Install](#install)
+- [Customize](#customize)
+- [Per-machine additions](#per-machine-additions)
+- [Missing applications](#missing-applications)
+- [SSH Keygen](#ssh-keygen)
+- [Here be Dragons](#here-be-dragons)
+- [Other configurations](#other-configurations)
+- [Tests](#tests)
+
+## Were you given an account on a shared server?
+
+If you were sent here because you have an account on a server you share with others, read these first.
+Reading them is all you need to do: you do not need to clone or install this repository.
+
+- [docs/server-good-practice.md](docs/server-good-practice.md): the rules on every such server: what you may install, Python with `uv`, VS Code, Docker, disk and secrets.
+- [docs/gpu-server/README.md](docs/gpu-server/README.md): if your server is the GPU machine (NVIDIA GB10), also these.
+  Its CPU and GPU share one memory with no limit, so check the load before a large job.
+
+If several people log into one shared account, such as `ubuntu`, also read [docs/shared-server.md](docs/shared-server.md).
+It explains how to work on that account without stepping on each other.
+
+## Install
+
+This section is for you if you want these dotfiles on your own account.
+Clone the repository, switch to a local branch for your own edits, and run `make`:
 
 ```console
-$ git clone https://github.com/kuzeko/dotfiles.git
-$ cd dotfiles
-$ git checkout -b local
-$ make
+git clone https://github.com/kuzeko/dotfiles.git
+cd dotfiles
+git checkout -b local
+make
 ```
 
-This will create symlinks from this repo to your home folder.
-
-On Linux, `make` installs the server profile: shell and git configuration
-only. For a Linux desktop with X11 and i3, run:
+`make` replaces the dotfiles in your home folder with links to the files in this repository.
+On Linux it installs the server profile: shell and git configuration only.
+For a Linux desktop with X11 and i3, run:
 
 ```console
 make PROFILE=desktop
 ```
 
-For a server account that several people log into, follow
-[docs/shared-server.md](docs/shared-server.md) instead.
+Admins: to install these dotfiles on an account that several people share, follow [docs/shared-server.md](docs/shared-server.md).
 
-For upkeep such as freeing disk space, see
-[docs/maintenance.md](docs/maintenance.md).
+For upkeep such as freeing disk space, see [docs/maintenance.md](docs/maintenance.md).
 
-This repo contains also files/configurations to be deployed globally in the `etc` directory.
-They may be dangerous for your system, please review the contents in the `etc/`folder before proceeding (e.g., check `etc/ssh/`).
-
-If you want to proceed go with:
+The `etc/` folder holds system-wide configuration for a Linux desktop, installed into `/etc` with `sudo`.
+It can break a system.
+Read what is in `etc/` first, for example `etc/ssh/`.
+Then, only on a Linux desktop:
 
 ```console
-$ make etc
+make etc PROFILE=desktop
 ```
 
+## Customize
 
-### To customize:
-
-Save env vars, etc in a `.extra` file, that looks something like
-this:
+Put your own settings, such as your git identity, in a `.extra` file in this folder.
+It is not tracked by git.
+The shell reads it at startup.
+For example:
 
 ```bash
 ###
@@ -65,34 +89,31 @@ export GMAIL_NAME="Your Name"
 export GMAIL_FROM=from-email@you.com
 ```
 
-### Per-machine additions
+## Per-machine additions
 
-`~/.bashrc` and `~/.bash_profile` are links into this repository, so an
-installer that appends to them (Homebrew, conda, SDKMAN, uv, ...) edits the
-tracked files. Move such lines into `~/.bash_local`, which is not tracked
-and is sourced last by every interactive or login shell, then restore the
-tracked files from this repository's folder:
+`~/.bashrc` and `~/.bash_profile` are links into this repository, so an installer that appends to them (Homebrew, conda, SDKMAN, uv, ...) edits the tracked files.
+Move such lines into `~/.bash_local`.
+That file is not tracked, and every interactive or login shell reads it last.
+Then restore the tracked files, from this repository's folder:
 
 ```bash
 git checkout -- .bashrc .bash_profile
 ```
 
-### Missing applications
+## Missing applications
 
-During installation the `requirements` entrypoint is also performed, this will check if commons utilities are installed.
-If missing, you should install them.
+`make` also runs `make requirements`, which lists any common tool that is missing.
+Install the ones it names.
 
 For Docker, follow [Docker's install guide](https://docs.docker.com/engine/install/) for your distribution.
 
+## SSH Keygen
 
-### SSH Keygen
+`make keygen` creates an `ed25519` SSH key for the mail address in your `.extra` file.
 
-You can run `make keygen` entrypoint to have a SSH key generated based on the infos in the `.extra` file.
-The key will be a of type `ed25519`
+## Here be Dragons
 
-### Here be Dragons
-
-This repo is full of features, opinionated confings, scripts, and functions.
+This repo is full of features, opinionated configs, scripts, and functions.
 I've broken a couple of them after forking (see the `/etc` case).
 Each file is fairly documented, if you can understand what the comment is saying.
 
@@ -100,26 +121,24 @@ Things may break unexpectedly because some file somewhere in this repo is overri
 Yet, a lot of useful things are introduced, you should really look around (maybe on the original repo).
 Every time I do it, I learn something new!
 
+## Other configurations
 
-### Other Configuratations
+### `.vim`
 
-#### `.vim`
+For `jessfraz` `.vimrc` and `.vim` dotfiles see [github.com/jessfraz/.vim](https://github.com/jessfraz/.vim).
 
-For `jessfraz` `.vimrc` and `.vim` dotfiles see
-[github.com/jessfraz/.vim](https://github.com/jessfraz/.vim).
-
-
-#### `.nanorc`
+### `.nanorc`
 
 This repo embeds conf files for `nano`.
 Yes, I'm not taking any part in the ``Editor War'': when I code, I don't do it in a terminal.
 
+## Tests
 
-### Tests
-
-The tests use [shellcheck](https://github.com/koalaman/shellcheck). You don't
-need to install anything. They run in a container.
+The tests run [shellcheck](https://github.com/koalaman/shellcheck) on every shell file:
 
 ```console
-$ make test
+make test
 ```
+
+If `shellcheck` and `file` are installed, the tests use them.
+Otherwise they run in an Ubuntu container, which needs Docker and the network.

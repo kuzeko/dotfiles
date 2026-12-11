@@ -1,0 +1,46 @@
+#!/bin/sh
+# Login message for the shared GB10 machine, run by update-motd at every
+# SSH and console login. It reads only /proc and df: calling docker or
+# nvidia-smi here would slow down every login. It runs as root, so it
+# cannot know who logs in: $USER is escaped below and printed as is,
+# for the reader's own shell to fill in when they paste the command.
+
+mem=$(awk '/^MemTotal:/ { t = $2 } /^MemAvailable:/ { a = $2 }
+	END { printf "%.1f of %.1f GiB", (t - a) / 1048576, t / 1048576 }' /proc/meminfo)
+disk=$(df -h --output=avail / | tail -n 1 | tr -d ' ')
+
+# Quoted, so the banner prints exactly as drawn.
+cat <<'EOF'
+
+     +--------+    SHARED GPU MACHINE
+   --|        |--  One memory for CPU and GPU, no limits:
+   --|  GB10  |--  a model too big can freeze it for all.
+   --|        |--  Check load with 2 commands:
+     +--------+      nvidia-smi    free -h
+EOF
+
+cat <<EOF
+
+  Memory in use: ${mem}
+  Disk free:     ${disk}
+
+  Sharing
+   - If someone else runs a large job, agree with them first.
+   - Stop what you started.
+   - Keep one model loaded at a time.
+
+  Docker
+   - Never sudo docker.
+   - Put your name on projects: docker compose -p "\$USER-<what>" up -d
+   - Plain docker run needs --network shared
+   - Publish ports on 127.0.0.1 only.
+   - Touch only your own: never docker ... prune
+
+  Files
+   - Keep model weights in /srv/models/\$USER
+   - Watch your disk: docker system df, du -sh "/srv/models/\$USER"
+   - Do not install software, not even in your home: ask the admin.
+   - For Python, use uv.
+
+  Guidelines: less /usr/local/share/doc/gpu-server/README.md
+EOF

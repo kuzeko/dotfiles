@@ -1,0 +1,29 @@
+# Ollama as yourself on the shared GB10 machine.
+# Needs a .env next to this file with UID, GID and OLLAMA_PORT:
+# see docs/gpu-server/README.md.
+name: ${USER}-ollama
+
+services:
+  ollama:
+    image: ollama/ollama
+    user: "${UID}:${GID}"
+    environment:
+      # Ollama writes its key and models under $HOME; without a writable
+      # HOME it fails at startup as a non-root user.
+      HOME: /data
+      OLLAMA_KEEP_ALIVE: 5m
+      OLLAMA_MAX_LOADED_MODELS: 1
+    volumes:
+      - /srv/models/${USER}/ollama:/data
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT}:11434"
+    # No mem_limit: on this machine it does not cap GPU memory.
+    # No restart policy: a service back after a reboot holds memory
+    # nobody booked.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
