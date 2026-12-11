@@ -28,6 +28,10 @@ For a server account that several people log into, follow
 For upkeep such as freeing disk space, see
 [docs/maintenance.md](docs/maintenance.md).
 
+For the rules everyone follows on a shared server, see
+[docs/server-good-practice.md](docs/server-good-practice.md); the shared
+GB10 machine adds its own in [docs/gpu-server/](docs/gpu-server/README.md).
+
 This repo contains also files/configurations to be deployed globally in the `etc` directory.
 They may be dangerous for your system, please review the contents in the `etc/`folder before proceeding (e.g., check `etc/ssh/`).
 
