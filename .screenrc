@@ -25,8 +25,9 @@ shelltitle "$ |bash "
 # think that the terminal doesn't have an alternate screen
 termcapinfo xterm* ti@:te@
 
+# GPU utilization every 5 seconds; prints nothing where nvidia-smi is missing
+backtick 1 5 5 sh -c 'command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null | grep -m1 -E "^[0-9]+$" | sed "s/.*/GPU &%/"'
+
 # statusbar
 hardstatus alwayslastline
-# statusbar
-hardstatus alwayslastline
-hardstatus string "%{= k}%{r}[ %{G}%H %{r}] [ %{y}%-w%=%{B}%n %t%=%{y}%+w %{r}] [ %{Y}Load: %l %{r}] [ %{W}%D %d %M %C %a %{r}]"
+hardstatus string "%{= k}%{r}[ %{G}%H %{r}] [ %{y}%-w%=%{B}%n %t%=%{y}%+w %{r}] [ %{Y}Load: %l %1` %{r}] [ %{W}%D %d %M %C %a %{r}]"
