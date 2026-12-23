@@ -46,6 +46,30 @@ else
 	BIN_SUDO :=
 endif
 
+# The home directories make dotfiles and make bin write links into, rather
+# than linking.
+LINKED_HOME_DIRS := $(HOME)/.gnupg
+ifneq ($(PROFILE), server)
+	LINKED_HOME_DIRS += $(HOME)/.config $(HOME)/.local/share $(HOME)/.local/bin
+endif
+
+# mkdir -p succeeds on a link to a directory, so a home directory left as a
+# link into this repository by an older install would put every link made
+# there, and every file tools write there, into the repository. Stop rather
+# than repair: moving what tools wrote there is the user's call. A directory
+# that does not exist yet is checked through its nearest existing parent.
+link_guard = repo=$$(cd $(CURDIR) && pwd -P); \
+	for d in $(1); do \
+		p=$$d; \
+		while [ ! -e "$$p" ] && [ ! -L "$$p" ]; do p=$$(dirname "$$p"); done; \
+		real=$$(cd "$$p" 2>/dev/null && pwd -P) || continue; \
+		case "$$real/" in "$$repo/"*) \
+			echo "$$d is inside this repository: $$p resolves to $$real." >&2; \
+			echo "Replace $$p with a real directory, move into it what tools wrote there, and run make again." >&2; \
+			exit 1;; \
+		esac; \
+	done
+
 # bin/ scripts that only run on one platform. generate-go-project-files
 # edits files with GNU sed -i, which macOS's BSD sed rejects.
 LINUX_ONLY_BIN := browser-exec check-kconfig createvm fancy-i3lock htotheizzo \
@@ -62,6 +86,7 @@ all: bin dotfiles requirements config ## Installs the bin directory files and th
 
 .PHONY: bin
 bin: ## Installs the bin directory files.
+	@$(call link_guard,$(BIN_DIR))
 	# add aliases for things in bin
 	$(BIN_SUDO) mkdir -p $(BIN_DIR)
 	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp" $(BIN_SKIP)); do \
@@ -73,6 +98,7 @@ bin: ## Installs the bin directory files.
 
 .PHONY: dotfiles
 dotfiles: ## Installs the dotfiles.
+	@$(call link_guard,$(LINKED_HOME_DIRS))
 	# Clean any macOS DS_Store file first
 	find . -type f -name '*.DS_Store' -ls -delete
 	# add aliases for dotfiles
