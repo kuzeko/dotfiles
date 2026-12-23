@@ -49,7 +49,7 @@ Run `make dotfiles` only. Plain `make` also links the `bin/` scripts into
 `/usr/local/bin` with sudo, and `make etc` replaces system files such as
 `/etc/ssh/sshd_config`.
 
-Leave `.extra` as the template it is in the repository: whatever goes in it
+Do not create `.extra` from `extra.example`: whatever goes in it
 applies to everyone on the account.
 
 To update the server after a change is merged on `main`:

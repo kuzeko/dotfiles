@@ -48,7 +48,7 @@ make
 ```
 
 On Linux it installs the shell and git configuration only.
-It also links the scripts in `bin/` into `/usr/local/bin`, with `sudo`.
+It also links the scripts in `bin/`: on a Mac into `~/.local/bin`, on Linux into `/usr/local/bin`, with `sudo`.
 
 ### Your own Linux desktop with X11 and i3
 
@@ -57,6 +57,7 @@ make PROFILE=desktop
 ```
 
 This adds the X11, i3, font and terminal configuration.
+It links the scripts in `bin/` into `~/.local/bin`, for you only.
 
 ### Your account on a server you share with others
 
@@ -74,6 +75,18 @@ Follow [docs/shared-server.md](docs/shared-server.md).
 
 ### After installing
 
+On your own computer, restart your shell before you install anything else.
+In the terminal where you ran `make`, run:
+
+```console
+exec bash -l
+```
+
+This replaces the running shell with a new one.
+Alternatively, close every open terminal and open a new one.
+Only shells started after `make` have `~/.local/bin` on PATH.
+An installer that does not find it there, such as Codex's, adds a line to your shell profile: `~/.bash_profile` on a Mac, `~/.bashrc` on Linux.
+
 For upkeep such as freeing disk space, see [docs/maintenance.md](docs/maintenance.md).
 
 The `etc/` folder holds system-wide configuration for a Linux desktop, installed into `/etc` with `sudo`.
@@ -88,31 +101,16 @@ make etc PROFILE=desktop
 ## Customize
 
 Put your own settings, such as your git identity, in a `.extra` file in this folder.
-It is not tracked by git.
-The shell reads it at startup.
-For example:
+Start from the template, in this repository's folder:
 
-```bash
-###
-### Git credentials
-###
-
-GIT_AUTHOR_NAME="Your Name"
-GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
-git config --global user.name "$GIT_AUTHOR_NAME"
-GIT_AUTHOR_EMAIL="email@you.com"
-GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-git config --global user.email "$GIT_AUTHOR_EMAIL"
-GH_USER="nickname"
-git config --global github.user "$GH_USER"
-
-###
-### Gmail credentials for mutt
-###
-export GMAIL=email@you.com
-export GMAIL_NAME="Your Name"
-export GMAIL_FROM=from-email@you.com
+```console
+cp extra.example .extra
 ```
+
+Remove the leading `# ` from the lines you need and fill them in.
+`.extra` is not tracked by git.
+`make dotfiles` links it into your home folder, so run it again if you create `.extra` after installing.
+The shell reads it at startup.
 
 ## Per-machine additions
 
