@@ -3,7 +3,8 @@
 If you have an account on a server you share with others, and were pointed to this page, these rules apply to you.
 "The admin" below is the person who gave you your account.
 A machine with rules of its own adds them in its own page.
-For the GB10 machine, that page is `docs/gpu-server/README.md` in this repository, and sits next to this file on the machine.
+For the GB10 machine, that page is `docs/gpu-server/README.md` in this repository.
+On the machine, both pages are in `/usr/local/share/doc/gpu-server/`.
 
 ## Before you start
 
@@ -16,14 +17,16 @@ For the GB10 machine, that page is `docs/gpu-server/README.md` in this repositor
 
 - Start long jobs inside `tmux` or `screen`, so they survive a dropped connection.
   Reattach with `tmux attach` or `screen -r`.
+  On an account that several people log into, name your session instead, as `docs/shared-server.md` shows: otherwise you attach to someone else's.
 
 ## Installing software
 
 Do not install software on the server, not even in your own home (for example into `~/.local/bin`).
 Ask the admin, who installs it for everyone.
+Coding agents such as Claude Code and Codex are never allowed on a server, whether in your home, system-wide or in a container.
 The exceptions are:
 
-- Python packages and Python versions, through `uv` (below);
+- the Python packages of your projects, and the Python versions they need, through `uv` (below);
 - the VS Code server (below);
 - anything inside your own containers.
 
@@ -46,7 +49,13 @@ uv sync
 ```
 
 `uv` downloads a Python version on its own when a project needs one.
-Its cache lives in `~/.cache/uv` and grows over time.
+To run a command-line tool once, use `uvx`, for example `uvx ruff check`.
+
+Do not run `uv tool install` or `uv python install`: both put commands into `~/.local/bin`.
+Ask the admin instead.
+On an account that several people log into, only the admin runs them.
+
+The cache of `uv` lives in `~/.cache/uv` and grows over time.
 Clear it now and then:
 
 ```console
@@ -82,6 +91,7 @@ VS Code installs its server into `~/.vscode-server` on first connect.
   ```
 
   Without `-p`, `down` acts on the project named after the folder, which may be someone else's.
+  On an account that several people log into, `$USER` is the same for everyone: write your own name instead.
 - Publish ports on `127.0.0.1` only, for example `127.0.0.1:8080:80`.
   A port published without it is open to the whole network.
   Docker's published ports also bypass the firewall.

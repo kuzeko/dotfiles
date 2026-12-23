@@ -1,5 +1,6 @@
-## Save env vars, etc in a `.extra` file, that looks something like
-## this:
+## Template for `.extra`, your own settings, which git does not track.
+## Copy this file to `.extra` in this folder, remove the leading "# " from
+## the lines you need and fill them in, then run `make dotfiles` to link it.
 
 ###
 ### Git credentials

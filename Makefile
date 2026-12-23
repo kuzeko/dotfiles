@@ -1,3 +1,5 @@
+# Links this repository's files into place: dotfiles into $HOME, bin/ scripts
+# onto PATH, etc/ into /etc. make help lists the targets.
 SHELL := bash
 UNAME := $(shell uname -s)
 
@@ -10,10 +12,38 @@ else
 	PROFILE ?= server
 endif
 
+# Dot-named entries at the top of the repository that make dotfiles never
+# links into $HOME: git and CI files, agent and scratch folders, folders whose
+# entries are linked one by one, files only make reads, and editor or Finder
+# litter. Anything deeper than the top is never linked by this search: a
+# target links it explicitly. One name per line keeps diffs to one line.
+DOTFILES_EXCLUDE :=
+DOTFILES_EXCLUDE += .git
+DOTFILES_EXCLUDE += .github
+DOTFILES_EXCLUDE += .gitignore
+DOTFILES_EXCLUDE += .claude
+DOTFILES_EXCLUDE += .temp
+DOTFILES_EXCLUDE += .config
+DOTFILES_EXCLUDE += .gnupg
+DOTFILES_EXCLUDE += .excludes
+DOTFILES_EXCLUDE += .DS_Store
+DOTFILES_EXCLUDE += .*.swp
+
 SERVER_SKIP := .dockerfunc .fonts .i3 .irssi .urxvt .Xdefaults .Xprofile \
 	.Xresources .xsessionrc .gitconfig .bash_sessions_disable
 ifeq ($(PROFILE), server)
 	DOTFILES_SKIP := $(foreach f,$(SERVER_SKIP),-not -name "$(f)")
+endif
+
+# Where make bin links bin/: a server shares the scripts with every user, so
+# /usr/local/bin with sudo; a desktop is one person's, so ~/.local/bin, which
+# .path puts first on PATH.
+ifeq ($(PROFILE), server)
+	BIN_DIR := /usr/local/bin
+	BIN_SUDO := sudo
+else
+	BIN_DIR := $(HOME)/.local/bin
+	BIN_SUDO :=
 endif
 
 # bin/ scripts that only run on one platform. generate-go-project-files
@@ -33,19 +63,20 @@ all: bin dotfiles requirements config ## Installs the bin directory files and th
 .PHONY: bin
 bin: ## Installs the bin directory files.
 	# add aliases for things in bin
+	$(BIN_SUDO) mkdir -p $(BIN_DIR)
 	for file in $(shell find $(CURDIR)/bin -type f -not -name "*-backlight" -not -name ".*.swp" $(BIN_SKIP)); do \
 		f=$$(basename $$file); \
 		if ! grep -qFx "bin/$$f" $(CURDIR)/.excludes; then \
-			sudo ln -sf $$file /usr/local/bin/$$f; \
+			$(BIN_SUDO) ln -sf $$file $(BIN_DIR)/$$f; \
 		fi \
 	done
 
 .PHONY: dotfiles
 dotfiles: ## Installs the dotfiles.
-	# Clean any macOs DS_Store file first
+	# Clean any macOS DS_Store file first
 	find . -type f -name '*.DS_Store' -ls -delete
 	# add aliases for dotfiles
-	for file in $(shell find $(CURDIR) -name ".*" -not -name ".gitignore" -not -name ".github" -not -name ".git" -not -name ".*.swp" -not -name ".gnupg" -not -name ".claude" -not -name ".temp" -not -name ".config" $(DOTFILES_SKIP)); do \
+	for file in $(shell find $(CURDIR) -mindepth 1 -maxdepth 1 -name ".*" $(foreach f,$(DOTFILES_EXCLUDE),-not -name "$(f)") $(DOTFILES_SKIP)); do \
 		f=$$(basename $$file); \
 		ln -sfn $$file $(HOME)/$$f; \
 	done;
@@ -62,8 +93,17 @@ ifeq ($(PROFILE), server)
 	# repository's one: `git config --global` then never writes into the
 	# repository. Nobody's identity or signing key lives here; see
 	# docs/shared-server.md.
+	# Later entries win, so the include must come before the two settings. A
+	# file this target did not write (no include of the repository's file) may
+	# set them above where the include would land: move it aside and start
+	# fresh. A file it wrote already has them in order.
 	if [ -L $(HOME)/.gitconfig ]; then rm $(HOME)/.gitconfig; fi
-	git config --file $(HOME)/.gitconfig include.path $(CURDIR)/.gitconfig
+	if [ -f $(HOME)/.gitconfig ] && ! git config --file $(HOME)/.gitconfig --get-all include.path | grep -qxF $(CURDIR)/.gitconfig; then \
+		backup=$(HOME)/.gitconfig.before-dotfiles-$$(date +%Y%m%d_%H%M%S); \
+		mv $(HOME)/.gitconfig "$$backup"; \
+		echo "Moved the existing ~/.gitconfig to $$backup: copy back what you need with git config --global."; \
+	fi
+	if [ ! -f $(HOME)/.gitconfig ]; then git config --file $(HOME)/.gitconfig include.path $(CURDIR)/.gitconfig; fi
 	git config --file $(HOME)/.gitconfig user.useConfigOnly true
 	git config --file $(HOME)/.gitconfig commit.gpgsign false
 else
@@ -75,10 +115,14 @@ else
 	ln -snf $(CURDIR)/.i3 $(HOME)/.config/sway;
 	mkdir -p $(HOME)/.local/share;
 	ln -snf $(CURDIR)/.fonts $(HOME)/.local/share/fonts;
+	# .path puts it on PATH; it must exist before an installer such as Codex
+	# checks PATH, or that installer appends its own line to the shell
+	# profile (~/.bash_profile on macOS, ~/.bashrc on Linux).
+	mkdir -p $(HOME)/.local/bin;
+	@echo "Before installing anything else, run exec bash -l in this terminal (or close every terminal and open a new one), so that ~/.local/bin is on PATH."
 endif
 	#mkdir -p $(HOME)/Pictures;
 	#ln -snf $(CURDIR)/central-park.jpg $(HOME)/Pictures/central-park.jpg;
-	@echo '.extra' >> .gitignore
 
 .PHONY: etc
 etc: ## Installs the etc directory files.
@@ -102,6 +146,7 @@ etc: ## Installs the etc directory files.
 
 .PHONY: keygen
 keygen: ## Generates SSH key if this is not already present.
+	@[ -f .extra ] || { echo "Create .extra first: copy extra.example and fill in GMAIL" >&2; exit 1; }
 	mailaddr=$$(grep -e 'export GMAIL=' .extra | sed -e 's|export GMAIL=||'); \
 	echo "Mail address set to $$mailaddr in .extra"; \
 	ssh-keygen -o -a 100 -t ed25519 -f ~/.ssh/id_ed25519 -C  $$(echo $$mailaddr)
@@ -110,7 +155,7 @@ keygen: ## Generates SSH key if this is not already present.
 .PHONY: requirements
 requirements: ## Checks for commands to be installed.
 	@missing=0; \
-	for cmd in 'mapfile' 'git-lfs' 'screen' 'htop' 'gpg-connect-agent' 'unzip' $(if $(filter desktop,$(PROFILE)),'docker' 'xclip'); do \
+	for cmd in 'mapfile' 'git-lfs' 'screen' 'htop' 'gpg-connect-agent' 'unzip' $(if $(filter desktop,$(PROFILE)),'docker' $(if $(filter Linux,$(UNAME)),'xclip')); do \
 		command -v $$cmd >/dev/null 2>&1 || { echo >&2 "$$cmd is not installed."; missing=1; } \
 	done; \
 	if [ $$missing -eq 0 ]; then echo "All required commands are installed."; fi
@@ -126,9 +171,9 @@ config: ## Shows how to configure basic stuff
 	@echo "";
 	@sed -e 's/# //' .excludes;
 	@echo "";
-	@echo "Configure .extra file"
+	@echo "Configure .extra file: copy extra.example to .extra and fill it in"
 	@echo "";
-	@sed -e 's/# //' .extra;
+	@sed -e 's/# //' extra.example;
 
 .PHONY: test
 test: shellcheck ## Runs all the tests on the files in the repository.
